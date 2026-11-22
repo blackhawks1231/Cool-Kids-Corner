@@ -13,6 +13,11 @@
     "when": "Sunday Nov 22 at 12pm EST",
     "details": "Lets get some life back in this server with a friendly game of Meccha Chameleon this coming Sunday",
     "created": "2026-11-16T17:10:41.347922+00:00",
-    "discord_url": "https://discord.com/channels/1530279562376642570/1560357630667522058/1571935548287877122"
+    "discord_url": "https://discord.com/channels/1530279562376642570/1560357630667522058/1571935548287877122",
+    "status": "cancelled",
+    "cancelled": true,
+    "cancellation_reason": "not enough participants",
+    "cancelled_by": "149997282819964929",
+    "cancelled_at": "2026-11-22T15:17:19.148756+00:00"
   }
 ]
