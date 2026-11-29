@@ -195,20 +195,29 @@
 
 
 
-        const rankStyles = [
-          { name: 'owner', label: '👑 Owner', color: '#FACC15' },
-          { name: 'co-owner', label: '💠 Co-Owner', color: '#C084FC' },
-          { name: 'staff-manager', label: '🎖️ Staff-Manager', color: '#F472B6' },
-          { name: 'head-admin', label: '⚔️ Head-Admin', color: '#F59E0B' },
-          { name: 'admin', label: '🛡️ Admin', color: '#3B82F6' },
-          { name: 'chat-mod', label: '👁️ Chat-Mod', color: '#22D3EE' },
-          { name: 'helper', label: '🧩 Helper', color: '#34D399' },
-          { name: 'partner', label: '🤝 Partner', color: '#FFD700' },
-          { name: 'member', label: '🎮 Member', color: '#A78BFA' }
-        ];
+
+const rankStyles = [
+  { name: 'owner', label: '👑 Owner', color: '#FACC15' },
+  { name: 'co-owner', label: '💠 Co-Owner', color: '#C084FC' },
+  { name: 'staff-manager', label: '🎖️ Staff-Manager', color: '#F472B6' },
+  { name: 'head-admin', label: '⚔️ Head-Admin', color: '#F59E0B' },
+  { name: 'admin', label: '🛡️ Admin', color: '#3B82F6' },
+  { name: 'chat-mod', label: '👁️ Chat-Mod', color: '#22D3EE' },
+  { name: 'helper', label: '🧩 Helper', color: '#34D399' },
+  { name: 'event-coordinator', label: '🎉 Event Coordinator', color: '#F97316' },
+  { name: 'content-creator', label: '🎥 Content Creator', color: '#A855F7' },
+  { name: 'supporter', label: '💖 Supporter', color: '#FB7185' },
+  { name: 'partner', label: '🤝 Partner', color: '#FFD700' },
+  { name: 'member', label: '🎮 Member', color: '#A78BFA' }
+];
 
         const normalizeRank = name =>
-          name.toLowerCase().trim().replace(/[\s_]+/g, '-');
+          String(name || '')
+         .toLowerCase()
+         .trim()
+         .replace(/[^a-z0-9]+/g, '-')
+         .replace(/^-+|-+$/g, ''
+        );
 
         const assignedRanks = memberRoles.map(role =>
           normalizeRank(role.name)
@@ -331,18 +340,28 @@
       avatar.onerror = () => { avatar.onerror = null; avatar.src = '/pngegg.png'; };
 
       const roleList = Array.isArray(member.roles) ? member.roles : [];
-      const rankStyles = [
-        ['owner', '👑 Owner', '#FACC15'],
-        ['co-owner', '💠 Co-Owner', '#C084FC'],
-        ['staff-manager', '🎖️ Staff-Manager', '#F472B6'],
-        ['head-admin', '⚔️ Head-Admin', '#F59E0B'],
-        ['admin', '🛡️ Admin', '#3B82F6'],
-        ['chat-mod', '👁️ Chat-Mod', '#22D3EE'],
-        ['helper', '🧩 Helper', '#34D399'],
-        ['partner', '🤝 Partner', '#FFD700'],
-        ['member', '🎮 Member', '#A78BFA']
-      ];
-      const normalized = roleList.map(role => String(role.name || '').toLowerCase().trim().replace(/[\s_]+/g, '-'));
+
+const rankStyles = [
+  ['owner', '👑 Owner', '#FACC15'],
+  ['co-owner', '💠 Co-Owner', '#C084FC'],
+  ['staff-manager', '🎖️ Staff-Manager', '#F472B6'],
+  ['head-admin', '⚔️ Head-Admin', '#F59E0B'],
+  ['admin', '🛡️ Admin', '#3B82F6'],
+  ['chat-mod', '👁️ Chat-Mod', '#22D3EE'],
+  ['helper', '🧩 Helper', '#34D399'],
+  ['supporter', '💖 Supporter', '#FB7185'],
+  ['content-creator', '🎥 Content Creator', '#A855F7'],
+  ['event-coordinator', '🎉 Event Coordinator', '#F97316'],
+  ['partner', '🤝 Partner', '#FFD700'],
+  ['member', '🎮 Member', '#A78BFA']
+];
+      const normalized = roleList.map(role =>
+        String(role.name || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+);
       const rank = rankStyles.find(r => normalized.includes(r[0])) || rankStyles[rankStyles.length - 1];
       const roles = document.getElementById('discord-roles');
       roles.replaceChildren();
