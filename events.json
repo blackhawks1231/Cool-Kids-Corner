@@ -7,7 +7,12 @@
     "created": "2026-11-30T19:43:48.296816+00:00",
     "discord_url": "https://discord.com/channels/1530279562376642570/1560357630667522058/1577047512290693272",
     "host_id": "149997282819964929",
-    "host_name": "Hawks"
+    "host_name": "Hawks",
+    "status": "cancelled",
+    "cancelled": true,
+    "cancellation_reason": "Event canceled by the host/team.",
+    "cancelled_by": "149997282819964929",
+    "cancelled_at": "2026-11-30T19:44:04.007725+00:00"
   },
   {
     "id": "1577035355272519724",
