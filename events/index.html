@@ -119,52 +119,130 @@
     </footer>
     <script>document.getElementById('year').textContent = new Date().getFullYear(); const t = document.querySelector('.menu-toggle'), n = document.getElementById('site-navigation'); t.addEventListener('click', () => { const o = t.getAttribute('aria-expanded') === 'true'; t.setAttribute('aria-expanded', String(!o)); n.classList.toggle('is-open', !o) }); n.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { t.setAttribute('aria-expanded', 'false'); n.classList.remove('is-open') }));</script>
 
-    <script>
-        (async () => {
-            const container = document.getElementById('live-events');
-            const status = document.getElementById('live-events-status');
-            try {
-                const response = await fetch('/events.json', { cache: 'no-store' });
-                if (!response.ok) throw new Error('Events data not available');
-                const events = await response.json();
-                if (!Array.isArray(events)) throw new Error('Invalid events data');
-                if (events.length === 0) {
-                    status.textContent = 'No events announced yet. Check back soon!';
-                    return;
-                }
-                status.hidden = true;
-                for (const event of events) {
-                    const card = document.createElement('article');
-                    card.className = 'content-card';
-                    const icon = document.createElement('div');
-                    icon.className = 'icon';
-                    icon.setAttribute('aria-hidden', 'true');
-                    icon.textContent = '📅';
-                    const heading = document.createElement('h3');
-                    heading.textContent = event.title || 'Community event';
-                    const when = document.createElement('p');
-                    const strong = document.createElement('strong');
-                    strong.textContent = 'When: ';
-                    when.append(strong, document.createTextNode(event.when || 'To be announced'));
-                    const details = document.createElement('p');
-                    details.textContent = event.details || '';
-                    card.append(icon, heading, when, details);
-                    if (typeof event.discord_url === 'string' && /^https:\/\/discord\.com\/channels\/\d+\/\d+\/\d+$/.test(event.discord_url)) {
-                        const link = document.createElement('a');
-                        link.className = 'section-link';
-                        link.href = event.discord_url;
-                        link.target = '_blank';
-                        link.rel = 'noopener noreferrer';
-                        link.textContent = 'View on Discord →';
-                        card.append(link);
-                    }
-                    container.append(card);
-                }
-            } catch (error) {
-                status.textContent = 'Events are temporarily unavailable. Check Discord for the latest announcements.';
+    
+<script>
+(async () => {
+    const container = document.getElementById('live-events');
+    const status = document.getElementById('live-events-status');
+
+    if (!container || !status) return;
+
+    function isUpcoming(event) {
+        if (!event || typeof event !== 'object') return false;
+
+        if (
+            event.cancelled === true ||
+            String(event.status || '').toLowerCase() === 'cancelled'
+        ) {
+            return false;
+        }
+
+        if (
+            typeof event.starts_at !== 'string' ||
+            !event.starts_at.trim()
+        ) {
+            return false;
+        }
+
+        const start = Date.parse(event.starts_at);
+
+        return Number.isFinite(start) && start > Date.now();
+    }
+
+    function createEventCard(event) {
+        const card = document.createElement('article');
+        card.className = 'content-card';
+
+        const icon = document.createElement('div');
+        icon.className = 'icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = '📅';
+
+        const heading = document.createElement('h3');
+        heading.textContent = event.title || 'Community event';
+
+        const when = document.createElement('p');
+        const strong = document.createElement('strong');
+
+        strong.textContent = 'When: ';
+
+        when.append(
+            strong,
+            document.createTextNode(event.when || 'To be announced')
+        );
+
+        const details = document.createElement('p');
+        details.textContent = event.details || '';
+
+        card.append(icon, heading, when, details);
+
+        if (
+            typeof event.discord_url === 'string' &&
+            /^https:\/\/discord\.com\/channels\/\d+\/\d+\/\d+$/.test(event.discord_url)
+        ) {
+            const link = document.createElement('a');
+
+            link.className = 'section-link';
+            link.href = event.discord_url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = 'View on Discord →';
+
+            card.append(link);
+        }
+
+        return card;
+    }
+
+    async function loadEvents() {
+        try {
+            const response = await fetch('/events.json', {
+                cache: 'no-store'
+            });
+
+            if (!response.ok) {
+                throw new Error('Events data not available');
             }
-        })();
-    </script>
+
+            const events = await response.json();
+
+            if (!Array.isArray(events)) {
+                throw new Error('Invalid events data');
+            }
+
+            const upcomingEvents = events
+                .filter(isUpcoming)
+                .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+
+            container.replaceChildren();
+
+            if (upcomingEvents.length === 0) {
+                status.hidden = false;
+                status.textContent =
+                    'No upcoming events announced yet. Check back soon!';
+                return;
+            }
+
+            status.hidden = true;
+
+            for (const event of upcomingEvents) {
+                container.appendChild(createEventCard(event));
+            }
+
+        } catch (error) {
+            if (!container.hasChildNodes()) {
+                status.hidden = false;
+                status.textContent =
+                    'Events are temporarily unavailable. Check Discord for the latest announcements.';
+            }
+        }
+    }
+
+    await loadEvents();
+
+    setInterval(loadEvents, 15000);
+})();
+</script>
 </body>
 
 </html>
